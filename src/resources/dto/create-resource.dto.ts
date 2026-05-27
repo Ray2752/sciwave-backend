@@ -17,6 +17,13 @@ export class CreateResourceDto {
   @IsString()
   source_url?: string;
 
+  @IsString()
+  id_crosslanguage!: string;
+
+  @IsOptional()
+  @IsString()
+  image_url?: string;
+
   @IsOptional()
   @IsIn(['draft', 'published', 'review'])
   status?: string;

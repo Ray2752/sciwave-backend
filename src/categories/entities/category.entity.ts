@@ -8,6 +8,9 @@ export class Category {
   id!: string;
 
   @Column()
+  name!: string;
+
+  @Column()
   slug!: string;
 
   @ManyToOne(() => Language, language => language.categories)

@@ -21,7 +21,7 @@ export class ResourcesService {
 
   async findOne(langCode: string, id: string) {
     const resource = await this.resourceRepository.findOne({
-      where: { id, language: { code: langCode } },
+      where: { id_crosslanguage: id, language: { code: langCode } },
       relations: ['category', 'language'],
     });
     if (!resource) throw new NotFoundException(`Recurso no encontrado`);
@@ -31,10 +31,12 @@ export class ResourcesService {
   async create(createResourceDto: CreateResourceDto) {
     // TypeORM mapea el DTO directamente a la entidad
     const newResource = this.resourceRepository.create({
+      id_crosslanguage: createResourceDto.id_crosslanguage,
       title: createResourceDto.title,
       content: createResourceDto.content,
       category: { id: createResourceDto.categoryId },
       language: { id: createResourceDto.languageId },
+      image_url: createResourceDto.image_url,
       source_url: createResourceDto.source_url,
       status: createResourceDto.status,
     });

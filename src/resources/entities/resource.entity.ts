@@ -13,9 +13,15 @@ export class Resource {
   @Column('text')
   content!: string;
 
+  @Column({ nullable: true })
+  image_url!: string;
+
   @ManyToOne(() => Category, category => category.resources)
   @JoinColumn({ name: 'category_id' })
   category!: Category;
+
+  @Column()
+  id_crosslanguage!: string;
 
   @ManyToOne(() => Language, language => language.resources)
   @JoinColumn({ name: 'language_id' })

@@ -12,10 +12,16 @@ export class ResourcesService {
   ) {}
 
   async findAll(langCode: string) {
-    // Busca recursos filtrando por el código de idioma de la relación
     return await this.resourceRepository.find({
       where: { language: { code: langCode } },
-      relations: ['category', 'language'], // Trae los datos anidados
+      relations: ['category', 'language'],
+    });
+  }
+
+  async findAllAdmin() {
+    return await this.resourceRepository.find({
+      relations: ['category', 'language'],
+      order: { language: { code: 'ASC' } },
     });
   }
 

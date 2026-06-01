@@ -1,11 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { UsersModule } from './users/users.module';
-import { AuthModule } from './auth/auth.module';
 import { LanguagesModule } from './languages/languages.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ResourcesModule } from './resources/resources.module';
+import { TranslationModule } from './translation/translation.module';
 
 @Module({
   imports: [
@@ -21,11 +20,10 @@ import { ResourcesModule } from './resources/resources.module';
         ssl: { rejectUnauthorized: false },
       }),
     }),
-    AuthModule,
-    UsersModule,
     LanguagesModule,
     CategoriesModule,
     ResourcesModule,
+    TranslationModule,
   ],
 })
 export class AppModule {}

@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { GoogleGenAI } from '@google/genai';
@@ -16,6 +21,7 @@ interface TranslatedContent {
 @Injectable()
 export class TranslationService {
   private readonly gemini: GoogleGenAI;
+  private readonly model: string;
 
   constructor(
     @InjectRepository(Resource)
@@ -30,6 +36,8 @@ export class TranslationService {
     this.gemini = new GoogleGenAI({
       apiKey: this.configService.get<string>('GEMINI_API_KEY'),
     });
+    // Pinned to a current GA model; override via env if Google retires it again.
+    this.model = this.configService.get<string>('GEMINI_MODEL') ?? 'gemini-2.5-flash';
   }
 
   async translateResource(id: string): Promise<{ es: Resource; pt: Resource }> {
@@ -108,12 +116,20 @@ Title: ${title}
 Content:
 ${content}`;
 
-    const response = await this.gemini.models.generateContent({
-      model: 'gemini-2.0-flash',
-      contents: prompt,
-    });
+    let text: string;
+    try {
+      const response = await this.gemini.models.generateContent({
+        model: this.model,
+        contents: prompt,
+      });
+      text = response.text ?? '';
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new ServiceUnavailableException(
+        `Gemini translation request failed for ${targetLanguage}: ${message}`,
+      );
+    }
 
-    const text = response.text ?? '';
     const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
 
     try {
